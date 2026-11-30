@@ -4,38 +4,58 @@ import url_parser as up
 import dns
 import time
 
+connected = False
 for ip in dns.setv4:
+    
     try:
         sv4 = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
         sv4.settimeout(5)
         time_before_v4_tcp = time.perf_counter()
         sv4.connect((ip,up.port))
         time_after_v4_tcp = time.perf_counter()
-        total_tcp_time_v4 = (time_after_v4_tcp - time_before_v4_tcp) * 1000
-        print(f"CONNECTED TO -> {ip}")
-        print("TOTAL TIME FOR IPV4 TCP CONNECTION -> ", total_tcp_time_v4)
-        
-        break
+            
     except Exception as e:
         sv4.close()
         print(f"COULDN'T ESTABLISH CONNECTION WITH {ip} BECAUSE {e}, TRYING NEXT...")
-
-    
-for ip in dns.setv6:
-    try:
-        sv6 = socket.socket(socket.AF_INET6,socket.SOCK_STREAM)
-        sv6.settimeout(5)
-        time_before_v6_tcp = time.perf_counter()
-        sv6.connect((ip,up.port))
-        time_after_v6_tcp = time.perf_counter()
-        total_tcp_time_v6 = (time_after_v6_tcp - time_before_v6_tcp) * 1000
+    else:
+        total_tcp_time_v4 = (time_after_v4_tcp - time_before_v4_tcp) * 1000
         print(f"CONNECTED TO -> {ip}")
-        print("TOTAL TIME FOR IPV6 TCP CONNECTION -> ", total_tcp_time_v6)
-    
+        print("TOTAL TIME FOR IPV4 TCP CONNECTION -> ", total_tcp_time_v4)
+        connected = True
+        
         break
-    except Exception as e:
-        sv6.close()
-        print(f"COULDN'T CONNECT TO {ip} BECAUSE {e}, TRYING NEXT...")
+if not connected:
+    print(f"COULDN'T CONNECT TO ANY IPV4 BECAUSE, TRYING IPV6 IF ANY ......")
+    for ip in dns.setv6:
+        try:
+            sv6 = socket.socket(socket.AF_INET6,socket.SOCK_STREAM)
+            sv6.settimeout(5)
+            time_before_v6_tcp = time.perf_counter()
+            sv6.connect((ip,up.port))
+            time_after_v6_tcp = time.perf_counter()
+                
+        except Exception as e:
+            sv6.close()
+            print(f"COULDN'T CONNECT TO {ip} BECAUSE {e}, TRYING NEXT...")
+        else:
+            total_tcp_time_v6 = (time_after_v6_tcp - time_before_v6_tcp) * 1000
+            print(f"CONNECTED TO -> {ip}")
+            print("TOTAL TIME FOR IPV6 TCP CONNECTION -> ", total_tcp_time_v6)
+            connected = True
+            break
+
+            
+
+
+
+
+
+
+
+
+
+
+
     
 
         
