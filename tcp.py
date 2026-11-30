@@ -5,6 +5,10 @@ import dns
 import time
 
 connected = False
+ip_address = None
+address_family = None
+connection_duration = None
+sock = None
 for ip in dns.setv4:
     
     try:
@@ -21,6 +25,10 @@ for ip in dns.setv4:
         total_tcp_time_v4 = (time_after_v4_tcp - time_before_v4_tcp) * 1000
         print(f"CONNECTED TO -> {ip}")
         print("TOTAL TIME FOR IPV4 TCP CONNECTION -> ", total_tcp_time_v4)
+        sock = sv4
+        ip_address = ip
+        connection_duration = total_tcp_time_v4
+        address_family = 'AF_INET'
         connected = True
         
         break
@@ -41,7 +49,12 @@ if not connected:
             total_tcp_time_v6 = (time_after_v6_tcp - time_before_v6_tcp) * 1000
             print(f"CONNECTED TO -> {ip}")
             print("TOTAL TIME FOR IPV6 TCP CONNECTION -> ", total_tcp_time_v6)
+            sock = sv6
+            ip_address = ip
+            connection_duration = total_tcp_time_v6
+            address_family = 'AF_INET6'
             connected = True
+
             break
 
             
