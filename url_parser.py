@@ -64,6 +64,6 @@ except ValueError:
     print("PORT NUMBER NOT VALID")
     sys.exit(1)
 
-print(split_url)
+
 
 
