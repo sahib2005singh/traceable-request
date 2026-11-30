@@ -24,7 +24,7 @@ for ip in dns.setv4:
     else:
         total_tcp_time_v4 = (time_after_v4_tcp - time_before_v4_tcp) * 1000
         print(f"CONNECTED TO -> {ip}")
-        print("TOTAL TIME FOR IPV4 TCP CONNECTION -> ", total_tcp_time_v4)
+        print("TOTAL TIME FOR IPV4 TCP CONNECTION -> ", total_tcp_time_v4,"ms")
         sock = sv4
         ip_address = ip
         connection_duration = total_tcp_time_v4
@@ -48,7 +48,7 @@ if not connected:
         else:
             total_tcp_time_v6 = (time_after_v6_tcp - time_before_v6_tcp) * 1000
             print(f"CONNECTED TO -> {ip}")
-            print("TOTAL TIME FOR IPV6 TCP CONNECTION -> ", total_tcp_time_v6)
+            print("TOTAL TIME FOR IPV6 TCP CONNECTION -> ", total_tcp_time_v6,"ms")
             sock = sv6
             ip_address = ip
             connection_duration = total_tcp_time_v6
