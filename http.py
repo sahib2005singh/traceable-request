@@ -2,10 +2,11 @@ import tls
 import tcp
 import dns
 import url_parser as up
+import sys
 
 sock_http = tcp.sock
 sock_https = tls.secure_sock_ssl
-
+data_recieved = []
 host = up.hostname
 port = up.port
 request = (
@@ -23,10 +24,17 @@ if up.scheme == "http":
     sock_http.sendall(request.encode('utf-8'))
     data = sock_http.recv(1024)
     print(repr(data))
+
 elif up.scheme == "https":
-    
-   
     sock_https.sendall(request.encode('utf-8'))
-    data = sock_https.recv(1024)
-    print(repr(data))
+    while True:
+        data = sock_https.recv(1024)
+        if data == b'':
+            
+            break
+        else:
+            data_recieved.append(data)
+
+    print(data_recieved)
+
 
