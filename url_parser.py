@@ -53,7 +53,7 @@ def parse_url(url_input):
     "path": path,
     "query": query
 }
-print(parse_url("https://google.com"))
+
 
 
 

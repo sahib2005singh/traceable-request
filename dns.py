@@ -1,10 +1,5 @@
 import socket
 import time
-import url_parser as up
-import sys
-
-
-
 
 
 def resolve_dns(hostname,port):
