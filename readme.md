@@ -1,10 +1,10 @@
 # Traceable Request
 
-**A lightweight HTTP request lifecycle tracer built from scratch in Python.**
+**A lightweight HTTP request lifecycle tracer with a command-line tool and browser workbench, built from scratch in Python.**
 
 Ever wondered what actually happens when you enter a URL in your browser?
 
-Traceable Request is a command-line tool that breaks down the HTTP request lifecycle, from DNS resolution to receiving the server's response. It follows redirects automatically and measures the time spent at different stages of each request.
+Traceable Request breaks down the HTTP request lifecycle, from DNS resolution to receiving the server's response. It follows redirects automatically and measures the time spent at different stages of each request. Use it from the command line or enter a URL in the browser workbench.
 
 The project uses Python's built-in networking capabilities and raw sockets instead of high-level HTTP libraries like `requests` or `httpx`.
 
@@ -98,14 +98,21 @@ No high-level HTTP client libraries such as `requests` or `httpx` are used.
 ```text
 Traceable-Request/
 │
-├── main.py             # CLI entry point and redirect handling
-├── url_parser.py       # URL parsing and validation
-├── dns.py              # IPv4 and IPv6 DNS resolution
-├── tcp.py              # TCP connection management
-├── tls.py              # TLS handshake and certificate handling
-├── http_parser.py      # HTTP request and response parsing
-│
-└── README.md
+├── backend/
+│   ├── main.py                 # Command-line entry point
+│   ├── request_tracer.py       # Structured trace results for the website
+│   ├── web_app.py              # Standard-library web server and trace API
+│   └── networking/
+│       ├── __init__.py         # Networking package
+│       ├── url_parser.py       # URL parsing and validation
+│       ├── dns.py              # IPv4 and IPv6 DNS resolution
+│       ├── tcp.py              # TCP connection management
+│       ├── tls.py              # TLS handshake and certificate handling
+│       └── http_parser.py      # HTTP request and response parsing
+├── frontend/
+│   ├── index.html              # Project landing page
+│   └── app.html                # Browser tracing workbench
+└── readme.md
 ```
 
 ## Getting Started
@@ -125,13 +132,25 @@ cd traceable-request
 ### 3. Run the tool
 
 ```bash
-python3 main.py --url https://example.com
+python3 backend/main.py --url https://example.com
 ```
 
-You can also run it without providing a URL:
+## Web Interface
+
+The browser workbench uses the same URL parsing, DNS, TCP, TLS, and HTTP socket modules as the CLI. Start the standard-library web server from the project directory:
 
 ```bash
-python3 main.py
+python3 backend/web_app.py
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) for the project introduction, then choose **Try the workbench** to trace a URL at `/app`. The server binds to localhost by default. For a deployment platform that provides a `PORT` environment variable, set `HOST=0.0.0.0`; the server reads `PORT` automatically and exposes `/healthz` for health checks. Put the service behind HTTPS at the hosting layer before making it public.
+
+No third-party Python packages are required. The UI only traces publicly routable IP addresses to prevent the deployed endpoint from being used to reach private or local network services.
+
+You can also run the command-line tool without providing a URL:
+
+```bash
+python3 backend/main.py
 ```
 
 The application will ask you to enter one.
@@ -141,25 +160,25 @@ The application will ask you to enter one.
 **Basic HTTP request**
 
 ```bash
-python3 main.py --url http://example.com
+python3 backend/main.py --url http://example.com
 ```
 
 **HTTPS request**
 
 ```bash
-python3 main.py --url https://httpbin.co/get
+python3 backend/main.py --url https://httpbin.co/get
 ```
 
 **Follow multiple redirects**
 
 ```bash
-python3 main.py --url https://httpbin.co/redirect/5
+python3 backend/main.py --url https://httpbin.co/redirect/5
 ```
 
 **Test relative redirects**
 
 ```bash
-python3 main.py --url https://httpbin.co/relative-redirect/3
+python3 backend/main.py --url https://httpbin.co/relative-redirect/3
 ```
 
 ## Known Limitations

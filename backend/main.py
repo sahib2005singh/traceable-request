@@ -1,10 +1,10 @@
 
 import argparse
-from url_parser import parse_url
-from dns import resolve_dns
-from tcp import create_tcp_connection
-from tls import establish_tls
-from http_parser import send_request
+from networking.url_parser import parse_url
+from networking.dns import resolve_dns
+from networking.tcp import create_tcp_connection
+from networking.tls import establish_tls
+from networking.http_parser import send_request
 import sys
 from urllib.parse import urljoin, urlsplit
 import time
@@ -12,7 +12,7 @@ import time
 
 parser = argparse.ArgumentParser(
     description="HTTP REQUEST LIFECYCLE TRACER",
-    epilog="Great? Hell YeAhhhhh",
+    epilog="FINISH",
     allow_abbrev=False
 )
 
@@ -25,7 +25,7 @@ if url_input is None:
     url_input = input("ENTER URL: ").strip()
 
     if not url_input:
-        print("No Input Given My Friend. Exiting")
+        print("No Input Given. Exiting")
         sys.exit(1)
 else:
     url_input = url_input.strip()

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traceable Request — Request Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fcf9f2;
+      --low: #f6f3ec;
+      --white: #fff;
+      --high: #ebe8e1;
+      --ink: #1c1c18;
+      --muted: #5b403b;
+      --red: #b51d04;
+      --red-bright: #d9381e;
+      --green: #376757;
+      --blue: #005fa2;
+      --rule: #e4beb6;
+      --line: #ddd9d1;
+      --mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --body: "Commissioner", sans-serif;
+      --display: "Schibsted Grotesk", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--body); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 0 36px 52px; }
+    .topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); }
+    .brand { display: flex; align-items: center; gap: 11px; font: 700 16px var(--display); letter-spacing: -.035em; }
+    .brand-mark { width: 26px; height: 26px; display: grid; place-items: center; background: var(--red); color: white; font: 600 13px var(--mono); }
+    .top-actions, .tag-row { display: flex; align-items: center; gap: 10px; }
+    .eyebrow, .micro { text-transform: uppercase; letter-spacing: .11em; font-size: 10px; font-weight: 600; color: var(--muted); }
+    .machine-tag { border: 1px solid var(--line); padding: 6px 9px; font: 10px var(--mono); letter-spacing: .06em; }
+    .button { background: var(--white); border: 1px solid #bcb7ad; border-radius: 4px; box-shadow: 0 2px 0 #bcb7ad; padding: 9px 13px; cursor: pointer; font-size: 12px; font-weight: 600; transition: transform .12s, box-shadow .12s; }
+    a.button:visited { color: var(--ink); }
+    .button:hover { transform: translateY(-1px); box-shadow: 0 3px 0 #bcb7ad; }
+    .button:active { transform: translateY(1px); box-shadow: none; }
+    .button-primary { background: var(--red); border-color: #8d1805; box-shadow: 0 2px 0 #7d1605; color: white; }
+    a.button-primary:visited { color: white; }
+    .button-primary:hover { box-shadow: 0 3px 0 #7d1605; }
+    .button:focus-visible, input:focus-visible, .tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .icon { width: 15px; height: 15px; vertical-align: -3px; margin-right: 5px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 34px 0 20px; }
+    h1 { margin: 5px 0 0; font: 700 clamp(27px, 3.1vw, 38px)/1.1 var(--display); letter-spacing: -.055em; }
+    .intro-note { color: var(--muted); font-size: 12px; max-width: 290px; text-align: right; }
+    .how-strip { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin:0 0 18px; border:1px solid var(--line); background:var(--line); gap:1px; }
+    .how-step { min-height:78px; padding:11px 12px; background:var(--white); }
+    .how-step-number { color:var(--red); font:9px var(--mono); }
+    .how-step strong { display:block; margin-top:5px; font:600 11px var(--display); }
+    .how-step span:last-child { display:block; margin-top:2px; color:#827b72; font-size:9px; }
+    .url-card { border: 1px solid var(--rule); background: var(--low); padding: 15px; }
+    .url-line { display: flex; gap: 9px; }
+    .url-input-wrap { min-width: 0; flex: 1; display: flex; align-items: center; background: white; border: 1px solid #c9c4bb; padding: 0 12px; }
+    .url-input-wrap svg { flex: 0 0 auto; color: var(--muted); }
+    #urlInput { width: 100%; min-width: 0; height: 44px; border: 0; outline: 0; padding: 0 10px; color: var(--ink); background: transparent; font: 13px var(--mono); }
+    #urlInput::placeholder { color:#958c80; opacity:1; }
+    .demo-note { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--muted); font-size: 11px; }
+    .demo-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; }
+    .telemetry { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 1px; margin: 20px 0; border: 1px solid var(--line); background: var(--line); }
+    .metric { background: white; min-height: 98px; padding: 14px 16px 13px; }
+    .metric.total { background: var(--high); }
+    .metric-head { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .metric-symbol { font: 11px var(--mono); color: var(--muted); }
+    .metric-value { margin-top: 9px; font: 600 22px/1 var(--mono); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .metric-value.metric-breakdown { display:grid; gap:4px; margin-top:8px; font:10px/1.35 var(--mono); letter-spacing:0; }
+    .metric-hop-row { display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-variant-numeric:tabular-nums; }
+    .metric-hop-label { color:#827b72; font-size:8px; letter-spacing:.04em; }
+    .metric-hop-row strong { font:500 10px var(--mono); white-space:nowrap; }
+    .metric-hop-row small { color:#827b72; font-size:8px; }
+    .metric-sub { margin-top: 6px; color: #777169; font: 9px var(--mono); }
+    .timing-guide { display:flex; justify-content:space-between; align-items:start; gap:18px; margin:-9px 0 20px; color:var(--muted); font-size:10px; }
+    .timing-guide p { margin:0; }
+    .timing-guide details { max-width:680px; }
+    .timing-guide summary { cursor:pointer; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+    .timing-definitions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 20px; margin-top:12px; padding:13px 15px; border:1px solid var(--line); background:white; }
+    .timing-definition strong { display:block; margin-bottom:2px; color:var(--ink); font:600 10px var(--display); }
+    .timing-definition span { color:#777169; font-size:9px; }
+    .workbench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(370px, 5fr); gap: 16px; align-items: start; }
+    .panel { min-width: 0; background: white; border: 1px solid var(--line); }
+    .panel-head { min-height: 56px; border-bottom: 1px solid var(--line); padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .panel-title { margin: 0; font: 600 14px var(--display); letter-spacing: -.02em; }
+    .count { font: 10px var(--mono); color: var(--muted); }
+    .hop-list { padding: 8px; }
+    .hop { width: 100%; text-align: left; border: 1px solid transparent; border-bottom-color: var(--line); background: white; padding: 14px 12px 13px; cursor: pointer; display: block; }
+    .hop:last-child { border-bottom-color: transparent; }
+    .hop:hover { background: #fbfaf7; }
+    .hop.selected { border-color: var(--rule); background: #fcf9f2; }
+    .hop-top { display: grid; grid-template-columns: 28px auto minmax(0,1fr) auto; gap: 9px; align-items: center; }
+    .hop-number { width: 25px; height: 25px; display: grid; place-items: center; background: var(--high); font: 11px var(--mono); }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px; border: 1px solid #bad4c8; color: var(--green); background: #eff6f1; font: 9px var(--mono); white-space: nowrap; }
+    .badge.warning { border-color: #e8c58c; color: #8c5600; background: #fff8e9; }
+    .url-short { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11px var(--mono); }
+    .hop-ms { font: 11px var(--mono); font-variant-numeric: tabular-nums; }
+    .waterfall { height: 8px; display: flex; overflow: hidden; margin: 14px 0 8px 37px; background: var(--low); }
+    .seg-dns { background: var(--blue); }
+    .seg-tcp { background: var(--green); }
+    .seg-tls { background: var(--red-bright); }
+    .seg-ttfb { background: var(--ink); }
+    .hop-foot { margin-left: 37px; display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font: 9px var(--mono); }
+    .legend { display: flex; flex-wrap: wrap; gap: 13px; border-top: 1px solid var(--line); padding: 12px 15px; color: var(--muted); font-size: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 8px; height: 8px; }
+    .inspector-head { padding-bottom: 0; display: block; }
+    .inspector-title-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 11px; }
+    .selected-target { color: var(--muted); font: 10px var(--mono); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-bottom: 11px; }
+    .tabs { display: flex; overflow-x: auto; gap: 18px; }
+    .tab { position: relative; flex: 0 0 auto; padding: 8px 0 10px; border: 0; background: transparent; cursor: pointer; color: #827b72; font-size: 11px; font-weight: 600; }
+    .tab[aria-selected="true"] { color: var(--red); }
+    .tab[aria-selected="true"]::after { content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--red); }
+    .tab-panel { padding: 17px 16px 18px; }
+    .stage-list { list-style: none; padding: 0; margin: 0; }
+    .stage { position: relative; display: grid; grid-template-columns: 26px minmax(0,1fr) auto; gap: 10px; padding: 0 0 17px; }
+    .stage:not(:last-child)::before { content: ""; position: absolute; left: 11px; top: 23px; bottom: 0; border-left: 1px solid #d8d3ca; }
+    .stage-icon { width: 23px; height: 23px; display: grid; place-items: center; border: 1px solid #c7c2b9; background: white; color: var(--green); font: 10px var(--mono); z-index: 1; }
+    .stage-name { font-size: 11px; font-weight: 600; }
+    .stage-detail { margin-top: 2px; color: #827b72; font: 9px var(--mono); }
+    .stage-time { padding-top: 4px; font: 10px var(--mono); font-variant-numeric: tabular-nums; }
+    .details { border-top: 1px solid var(--line); margin-top: 1px; padding-top: 12px; }
+    .detail-row { display: grid; grid-template-columns: 118px minmax(0,1fr); gap: 10px; padding: 5px 0; font-size: 10px; }
+    .detail-label { color: #827b72; }
+    .detail-value { min-width: 0; overflow-wrap: anywhere; font: 10px var(--mono); }
+    .section-label { margin: 0 0 7px; font: 600 10px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    .codebox { padding: 10px; background: #f7f5ef; border: 1px solid var(--line); font: 10px/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: #34332e; }
+    .response-table { width: 100%; border-collapse: collapse; font: 9px var(--mono); }
+    .response-table td { padding: 7px 5px; border-bottom: 1px solid #eeeae3; vertical-align: top; overflow-wrap: anywhere; }
+    .response-table td:first-child { width: 38%; color: var(--muted); }
+    .body-preview { max-height: 145px; overflow: auto; margin-top: 13px; }
+    .report { background: #211f1c; color: #eee9df; border: 1px solid #211f1c; padding: 13px; font: 9px/1.75 var(--mono); white-space: pre-wrap; overflow: auto; }
+    .report .ok { color: #8fd0a8; }
+    .badge.error { border-color: #e1aaa0; color: #a32917; background: #fff2ef; }
+    .demo-note.error { color: #9c2616; }
+    .demo-note.success .demo-dot { background: var(--green); }
+    .demo-note.error .demo-dot { background: var(--red); }
+    .button:disabled { opacity: .6; cursor: wait; transform: none; }
+    .button.copy-disabled:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
+    .empty-state { padding:30px 18px; color:#827b72; text-align:center; font-size:11px; }
+    .empty-state strong { display:block; margin-bottom:4px; color:var(--ink); font:600 13px var(--display); }
+    .hidden { display: none; }
+    @media (max-width: 960px) { .shell { padding: 0 22px 40px; } .workbench { grid-template-columns: 1fr; } .telemetry { grid-template-columns: repeat(3,1fr); } .how-strip { grid-template-columns:repeat(3,1fr); } }
+    @media (max-width: 600px) { .shell { padding: 0 14px 28px; } .topbar { height: 58px; } .intro { display: block; padding: 25px 0 16px; } .intro-note { text-align: left; margin-top: 8px; } .how-strip { grid-template-columns:repeat(2,1fr); margin-bottom:12px; } .how-step { min-height:70px; } .url-card { padding: 10px; } .url-line { flex-wrap: wrap; } .url-input-wrap { flex-basis: 100%; } .url-line .button { flex: 1; } .telemetry { grid-template-columns: repeat(2,1fr); margin: 12px 0; } .metric { min-height: 86px; padding: 11px; } .metric-value { font-size: 19px; } .timing-guide { display:block; margin:-4px 0 14px; } .timing-guide details { margin-top:8px; } .timing-definitions { grid-template-columns:1fr; } .workbench { gap: 12px; } .panel-head { padding-left: 12px; padding-right: 12px; } .hop { padding: 12px 5px; } .hop-top { grid-template-columns: 25px auto minmax(0,1fr); gap: 6px; } .hop-ms { grid-column: 3; justify-self: end; margin-top: -2px; } .url-short { font-size: 9px; } .waterfall, .hop-foot { margin-left: 31px; } .hop-foot { font-size: 8px; } .legend { gap: 8px; padding: 11px; } .tab-panel { padding: 14px 12px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" style="color:inherit;text-decoration:none"><span class="brand-mark">TR</span><span>Traceable Request</span></a>
+      <div class="top-actions"><a class="button" href="/" style="text-decoration:none">Project overview</a><button class="button copy-disabled" id="copyCommand" disabled><svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="2" width="8" height="10" stroke="currentColor"/><path d="M3 5v9h8" stroke="currentColor"/></svg><span>Copy CLI command</span></button></div>
+    </header>
+    <section class="intro">
+      <div><div class="eyebrow">Request workbench&nbsp; / &nbsp;HTTP lifecycle</div><h1>See every step<br>between URL and response.</h1></div>
+      <div class="intro-note">A close look at DNS, sockets, TLS, redirects, and the first byte back.</div>
+    </section>
+    <section class="how-strip" aria-label="How a request works">
+      <div class="how-step"><span class="how-step-number">01</span><strong>Parse the URL</strong><span>Host, protocol, path</span></div>
+      <div class="how-step"><span class="how-step-number">02</span><strong>Resolve the host</strong><span>IPv4 and IPv6 lookup</span></div>
+      <div class="how-step"><span class="how-step-number">03</span><strong>Connect</strong><span>TCP socket to server</span></div>
+      <div class="how-step"><span class="how-step-number">04</span><strong>Secure HTTPS</strong><span>TLS when required</span></div>
+      <div class="how-step"><span class="how-step-number">05</span><strong>Read response</strong><span>Status, headers, redirects</span></div>
+    </section>
+    <section class="url-card" aria-label="Request URL">
+      <div class="url-line">
+        <label class="url-input-wrap" for="urlInput"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.7" cy="6.7" r="4.2" stroke="currentColor"/><path d="m10 10 3.4 3.4M5 6.7h3.4M6.7 5v3.4" stroke="currentColor"/></svg><input id="urlInput" type="text" value="" placeholder="Enter the URL you want to trace" spellcheck="false" aria-label="URL to trace" aria-describedby="traceNotice" autocomplete="url"></label>
+        <button class="button button-primary" id="traceButton"><svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg>Trace request</button>
+      </div>
+      <div class="demo-note" id="traceNotice" role="status" aria-live="polite"><span class="demo-dot"></span><span>Enter any HTTP or HTTPS URL, then select Trace request.</span></div>
+    </section>
+
+    <section class="telemetry" aria-label="Timing summary">
+      <article class="metric"><div class="metric-head"><span>DNS lookup</span><span class="metric-symbol">◎</span></div><div class="metric-value" id="metricDns">—</div><div class="metric-sub">Shown per request hop</div></article>
+      <article class="metric"><div class="metric-head"><span>TCP connect</span><span class="metric-symbol">↔</span></div><div class="metric-value" id="metricTcp">—</div><div class="metric-sub">Shown per request hop</div></article>
+      <article class="metric"><div class="metric-head"><span>TLS handshake</span><span class="metric-symbol">⌑</span></div><div class="metric-value" id="metricTls">—</div><div class="metric-sub">Shown per HTTPS hop</div></article>
+      <article class="metric"><div class="metric-head"><span>Time to first byte</span><span class="metric-symbol">⌁</span></div><div class="metric-value" id="metricTtfb">—</div><div class="metric-sub">Shown per request hop</div></article>
+      <article class="metric total"><div class="metric-head"><span>Total execution</span><span class="metric-symbol">↗</span></div><div class="metric-value" id="metricTotal">—</div><div class="metric-sub">No request yet</div></article>
+    </section>
+    <section class="timing-guide" aria-label="Timing guide">
+      <p>Stage timings are listed separately for every request hop. Total execution covers the full trace.</p>
+      <details>
+        <summary>What each timing means</summary>
+        <div class="timing-definitions">
+          <div class="timing-definition"><strong>DNS lookup</strong><span>Time to resolve the hostname for that hop.</span></div>
+          <div class="timing-definition"><strong>TCP connect</strong><span>Time to open a connection to the server for that hop.</span></div>
+          <div class="timing-definition"><strong>TLS handshake</strong><span>Time to establish and verify HTTPS security. Plain HTTP has no TLS step.</span></div>
+          <div class="timing-definition"><strong>Time to first byte</strong><span>Time from sending the request until the first response bytes arrive.</span></div>
+          <div class="timing-definition"><strong>Total execution</strong><span>Wall time from starting the first hop until the final response has been read.</span></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="workbench">
+      <section class="panel" aria-labelledby="waterfallTitle">
+        <div class="panel-head"><h2 class="panel-title" id="waterfallTitle">Request hop waterfall</h2><span class="count" id="hopCount">00 REQUESTS&nbsp; / &nbsp;00 REDIRECTS</span></div>
+        <div class="hop-list" id="hopList"><div class="empty-state"><strong>No trace yet</strong>Your request hops and timings will appear here.</div></div>
+        <div class="legend"><span class="legend-item"><i class="swatch seg-dns"></i>DNS lookup</span><span class="legend-item"><i class="swatch seg-tcp"></i>TCP connect</span><span class="legend-item"><i class="swatch seg-tls"></i>TLS handshake</span><span class="legend-item"><i class="swatch seg-ttfb"></i>Wait for first byte</span></div>
+      </section>
+
+      <section class="panel" aria-labelledby="inspectorTitle">
+        <div class="panel-head inspector-head"><div class="inspector-title-row"><h2 class="panel-title" id="inspectorTitle">Hop inspector</h2><span class="badge" id="inspectorStatus">READY</span></div><div class="selected-target" id="selectedTarget">Choose a URL to begin</div>
+          <div class="tabs" role="tablist" aria-label="Hop details"><button class="tab" role="tab" aria-selected="true" aria-controls="stagesPanel" id="stagesTab" data-tab="stagesPanel">Socket stages</button><button class="tab" role="tab" aria-selected="false" aria-controls="headersPanel" id="headersTab" data-tab="headersPanel">HTTP headers</button><button class="tab" role="tab" aria-selected="false" aria-controls="reportPanel" id="reportTab" data-tab="reportPanel">CLI report</button></div>
+        </div>
+        <div class="tab-panel" id="stagesPanel" role="tabpanel" aria-labelledby="stagesTab"><div class="empty-state"><strong>No request selected</strong>Run a trace to inspect its network stages.</div></div>
+        <div class="tab-panel hidden" id="headersPanel" role="tabpanel" aria-labelledby="headersTab"><div class="empty-state"><strong>No response yet</strong>Response headers and body preview will appear here.</div></div>
+        <div class="tab-panel hidden" id="reportPanel" role="tabpanel" aria-labelledby="reportTab"><div class="empty-state"><strong>No report yet</strong>Run a trace to view its request report.</div></div>
+      </section>
+    </section>
+  </main>
+  <script>
+    const urlInput = document.querySelector('#urlInput');
+    const traceButton = document.querySelector('#traceButton');
+    const copyButton = document.querySelector('#copyCommand');
+    const notice = document.querySelector('#traceNotice');
+    let traceResult = null;
+    let selectedHop = 0;
+
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const ms = value => `${Number(value || 0).toFixed(2)} ms`;
+    const statusClass = code => code >= 500 || code < 200 ? 'error' : code >= 300 ? 'warning' : '';
+    const statusLabel = hop => hop.status_line.replace(/^HTTP\/\S+\s+/, '');
+
+    urlInput.addEventListener('input', () => { copyButton.disabled = !urlInput.value.trim(); });
+
+    document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(item => item.setAttribute('aria-selected', String(item === tab)));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('hidden', panel.id !== tab.dataset.tab));
+    }));
+
+    document.querySelector('#copyCommand').addEventListener('click', async event => {
+      const command = `python3 backend/main.py --url ${urlInput.value.trim()}`;
+      try {
+        await navigator.clipboard.writeText(command);
+        event.currentTarget.querySelector('span').textContent = 'Copied';
+        setTimeout(() => event.currentTarget.querySelector('span').textContent = 'Copy CLI command', 1600);
+      } catch { window.prompt('Copy this CLI command:', command); }
+    });
+
+    async function runTrace() {
+      const url = urlInput.value.trim();
+      if (!url) { urlInput.focus(); return; }
+      traceButton.disabled = true;
+      traceButton.lastChild.textContent = 'Tracing…';
+      notice.className = 'demo-note';
+      notice.lastElementChild.textContent = 'Resolving host and tracing the request lifecycle…';
+      try {
+        const response = await fetch('/api/trace', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({url})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'The trace could not be completed.');
+        traceResult = result;
+        selectedHop = 0;
+        renderTrace();
+        notice.className = 'demo-note success';
+        notice.lastElementChild.textContent = `Live trace complete · ${result.hops.length} request${result.hops.length === 1 ? '' : 's'} · final status ${result.final_status}.`;
+      } catch (error) {
+        notice.className = 'demo-note error';
+        notice.lastElementChild.textContent = error.message || 'Could not reach the trace server.';
+      } finally {
+        traceButton.disabled = false;
+        traceButton.lastChild.textContent = 'Trace request';
+      }
+    }
+    traceButton.addEventListener('click', runTrace);
+    urlInput.addEventListener('keydown', event => { if (event.key === 'Enter') runTrace(); });
+
+    function renderTrace() {
+      const hops = traceResult.hops;
+      renderHopMetrics(hops);
+      document.querySelector('#metricTotal').innerHTML = `${traceResult.total_ms.toFixed(2)}<span style="font-size:12px"> ms</span>`;
+      document.querySelector('.metric.total .metric-sub').textContent = `Full trace · ${hops.length} ${hops.length === 1 ? 'hop' : 'hops'}`;
+      document.querySelector('#hopCount').textContent = `${String(hops.length).padStart(2,'0')} REQUEST${hops.length === 1 ? '' : 'S'}  /  ${String(traceResult.redirects).padStart(2,'0')} REDIRECT${traceResult.redirects === 1 ? '' : 'S'}`;
+      document.querySelector('#hopList').innerHTML = hops.map((hop, index) => {
+        const total = Math.max(hop.dns_ms + hop.tcp_ms + hop.tls_ms + hop.ttfb_ms, 0.01);
+        const width = value => `${Math.max(0.8, value / total * 100)}%`;
+        const label = statusLabel(hop);
+        return `<button class="hop ${index === selectedHop ? 'selected' : ''}" data-hop="${index}" aria-pressed="${index === selectedHop}">
+          <div class="hop-top"><span class="hop-number">${String(index+1).padStart(2,'0')}</span><span class="badge ${statusClass(hop.status_code)}">${escapeHtml(label)}</span><span class="url-short">${escapeHtml(hop.url)}</span><span class="hop-ms">${ms(total)}</span></div>
+          <div class="waterfall"><span class="seg-dns" style="width:${width(hop.dns_ms)}"></span><span class="seg-tcp" style="width:${width(hop.tcp_ms)}"></span><span class="seg-tls" style="width:${width(hop.tls_ms)}"></span><span class="seg-ttfb" style="width:${width(hop.ttfb_ms)}"></span></div>
+          <div class="hop-foot"><span>→ ${escapeHtml(hop.ip_address)} :${hop.port}</span><span>DNS ${hop.dns_ms.toFixed(2)} / TCP ${hop.tcp_ms.toFixed(2)} / TLS ${hop.tls_ms.toFixed(2)} / TTFB ${hop.ttfb_ms.toFixed(2)} ms</span></div>
+        </button>`;
+      }).join('');
+      document.querySelectorAll('.hop').forEach(button => button.addEventListener('click', () => {
+        selectedHop = Number(button.dataset.hop);
+        document.querySelectorAll('.hop').forEach(item => { item.classList.toggle('selected', item === button); item.setAttribute('aria-pressed', String(item === button)); });
+        renderInspector();
+      }));
+      renderInspector();
+    }
+
+    function renderHopMetrics(hops) {
+      const specs = [
+        ['#metricDns', 'dns_ms', () => true],
+        ['#metricTcp', 'tcp_ms', () => true],
+        ['#metricTls', 'tls_ms', hop => hop.scheme === 'https'],
+        ['#metricTtfb', 'ttfb_ms', () => true]
+      ];
+      specs.forEach(([selector, key, include]) => {
+        const element = document.querySelector(selector);
+        element.classList.add('metric-breakdown');
+        element.innerHTML = hops.map((hop, index) => {
+          const value = include(hop) ? `${Number(hop[key]).toFixed(2)} <small>ms</small>` : 'N/A';
+          return `<div class="metric-hop-row"><span class="metric-hop-label">HOP ${String(index + 1).padStart(2, '0')}</span><strong>${value}</strong></div>`;
+        }).join('');
+      });
+    }
+
+    function renderInspector() {
+      const hop = traceResult.hops[selectedHop];
+      const label = statusLabel(hop);
+      document.querySelector('#selectedTarget').textContent = hop.url;
+      const status = document.querySelector('#inspectorStatus');
+      status.textContent = label;
+      status.className = `badge ${statusClass(hop.status_code)}`;
+      const stages = [
+        ['URL parsed', `${hop.scheme.toUpperCase()} · port ${hop.port}`, null],
+        ['DNS resolved', `${hop.address_family} · ${hop.ip_address}`, hop.dns_ms],
+        ['TCP connected', `${hop.address_family} · ${hop.ip_address}`, hop.tcp_ms],
+        ...(hop.scheme === 'https' ? [['TLS handshake', `${hop.tls_version || 'TLS'} · ${hop.cipher || 'certificate verified'}`, hop.tls_ms]] : []),
+        [`HTTP response · ${label}`, hop.redirect_to ? `Redirect to ${hop.redirect_to}` : 'Request completed', hop.ttfb_ms]
+      ];
+      document.querySelector('#stagesPanel').innerHTML = `<ol class="stage-list">${stages.map(([name, detail, time]) => `<li class="stage"><span class="stage-icon">✓</span><div><div class="stage-name">${escapeHtml(name)}</div><div class="stage-detail">${escapeHtml(detail)}</div></div><span class="stage-time">${time === null ? '—' : ms(time)}</span></li>`).join('')}</ol>
+        <div class="details"><div class="detail-row"><span class="detail-label">Connected address</span><span class="detail-value">${escapeHtml(hop.ip_address)}:${hop.port}</span></div><div class="detail-row"><span class="detail-label">Address family</span><span class="detail-value">${escapeHtml(hop.address_family)}</span></div><div class="detail-row"><span class="detail-label">TLS cipher</span><span class="detail-value">${escapeHtml(hop.cipher || 'N/A')}</span></div></div>`;
+      const headerRows = Object.entries(hop.headers).map(([key,value]) => `<tr><td>${escapeHtml(key)}</td><td>${escapeHtml(value)}</td></tr>`).join('');
+      document.querySelector('#headersPanel').innerHTML = `<p class="section-label">Request · HTTP/1.1</p><div class="codebox">${escapeHtml(hop.request)}</div><p class="section-label" style="margin-top:14px">Response headers</p><table class="response-table"><tbody><tr><td>Status</td><td>${escapeHtml(hop.status_line)}</td></tr>${headerRows}</tbody></table><div class="body-preview"><p class="section-label">Body preview · first ${hop.body_preview.length} characters</p><div class="codebox">${escapeHtml(hop.body_preview || '(empty response body)')}</div></div>`;
+      document.querySelector('#reportPanel').innerHTML = `<div class="report">================ REQUEST HOP ${selectedHop+1} ================\nURL               : ${escapeHtml(hop.url)}\nProtocol          : ${escapeHtml(hop.scheme.toUpperCase())}\nDNS Resolved      : yes\nConnected IP      : ${escapeHtml(hop.ip_address)}\nStatus            : ${hop.status_code}\nStatus Line       : ${escapeHtml(hop.status_line)}\nDNS Lookup        : ${ms(hop.dns_ms)}\nTCP Connection    : ${ms(hop.tcp_ms)}\nTLS Handshake     : ${hop.scheme === 'https' ? ms(hop.tls_ms) : 'N/A'}\nTime to First Byte: ${ms(hop.ttfb_ms)}\n\n<span class="ok">TRACE SUMMARY</span>\nTotal Requests    : ${traceResult.hops.length}\nTotal Redirects   : ${traceResult.redirects}\nFinal Status      : ${traceResult.final_status}\nFinal URL         : ${escapeHtml(traceResult.final_url)}\nTotal Time        : ${ms(traceResult.total_ms)}</div>`;
+    }
+  </script>
+</body>
+</html>
