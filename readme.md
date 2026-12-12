@@ -181,6 +181,17 @@ python3 backend/main.py --url https://httpbin.co/redirect/5
 python3 backend/main.py --url https://httpbin.co/relative-redirect/3
 ```
 
+## Tests
+
+Install the development dependency and run the suite from the repository root:
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest
+```
+
+The tests mock network stages and exercise the web handler directly; they do not open sockets or contact public websites.
+
 ## Known Limitations
 
 The current version focuses on the core HTTP request lifecycle and basic GET requests.
