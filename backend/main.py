@@ -150,7 +150,7 @@ while True:
         print("REDIRECT COUNT REACHED 10, EXITING")
         sys.exit()
 
-    loc = header.get('Location')
+    loc = header.get('location')
 
     if loc is None:
         print("NO LOCATION HEADER, EXITING")

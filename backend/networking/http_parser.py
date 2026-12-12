@@ -26,7 +26,8 @@ def send_request(sock, hostname, path, query):
     header , response = raw_data.split(b"\r\n\r\n",1)
     status_line , remaining_header = header.split(b"\r\n",1)
     
-    data_dict = dict(bp().parsebytes(remaining_header))
+    parsed_headers = bp().parsebytes(remaining_header)
+    data_dict = {name.lower(): value for name, value in parsed_headers.items()}
     status = status_line.decode().split(" ",2)
     return {
     "status_code": int(status[1]),
@@ -38,5 +39,4 @@ def send_request(sock, hostname, path, query):
 
 
 
-       
-        
+

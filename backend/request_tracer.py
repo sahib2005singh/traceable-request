@@ -80,7 +80,7 @@ def trace_url(url):
                 pass
 
         next_url = None
-        location = response["headers"].get("Location")
+        location = response["headers"].get("location")
         if response["status_code"] in REDIRECT_CODES and location:
             next_url = urljoin(current_url, location)
 
